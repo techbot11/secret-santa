@@ -45,7 +45,7 @@ const FEATURES: { title: string; body: string; icon: ReactNode }[] = [
   },
 ]
 
-const FAQ = [
+export const FAQ = [
   {
     q: 'Is it free?',
     a: 'Yes. Create as many exchanges as you like for friends, family or the office.',

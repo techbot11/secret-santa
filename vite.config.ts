@@ -2,6 +2,10 @@ import { defineConfig, type Plugin, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { siteUrlFromEnv } from './src/lib/seo'
+
+// Canonical origin for index.html (%VITE_SITE_URL%), the client and the prerender step.
+process.env.VITE_SITE_URL = siteUrlFromEnv(process.env)
 
 /**
  * Local development: serve /api/* from the same handler the Netlify Function uses,

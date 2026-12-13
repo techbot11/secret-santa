@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Route, Routes } from 'react-router'
+import { SiteChrome } from './components/SiteChrome'
 import { NotFound, RequireAuth } from './components/layout'
 import { Landing } from './pages/Landing'
 import { Profile, SignIn, Verify } from './pages/Auth'
@@ -9,18 +9,10 @@ import { Dashboard, MyEvents } from './pages/Events'
 import { Participants } from './pages/Participants'
 import { Recipient, Reveal, Wishlist } from './pages/Santa'
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
-}
-
 export function App() {
   return (
     <>
-      <ScrollToTop />
+      <SiteChrome />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/signin" element={<SignIn />} />
