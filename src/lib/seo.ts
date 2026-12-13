@@ -102,3 +102,39 @@ export const PAGE_META: Record<string, PageMeta> = {
 export function metaFor(cleanedPath: string): PageMeta {
   return PAGE_META[cleanedPath] ?? privatePage('Page not found')
 }
+
+const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/**
+ * A prerendered public page: its own title, description, canonical and og:url, its markup in #root
+ * and (optionally) JSON-LD. `template` is the built dist/index.html.
+ */
+export function renderPageHtml(
+  template: string,
+  page: { siteUrl: string; path: string; markup: string; jsonLd: object[] | null },
+): string {
+  const meta = metaFor(page.path)
+  const url = `${page.siteUrl}${page.path}`
+  let html = template
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escAttr(meta.title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escAttr(meta.description)}" />`)
+    .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`)
+    .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`)
+    .replace('<div id="root"></div>', `<div id="root">${page.markup}</div>`)
+  if (page.jsonLd) {
+    const json = JSON.stringify(page.jsonLd).replace(/</g, '\\u003c')
+    html = html.replace('</head>', `  <script type="application/ld+json">${json}</script>\n  </head>`)
+  }
+  return html
+}
+
+/**
+ * The shell every other address gets (invites, events, unknown paths): no prerendered content, so
+ * nothing flashes before the app loads, and no canonical or robots claim (the app and the
+ * X-Robots-Tag headers set those).
+ */
+export function appShellHtml(template: string): string {
+  return template
+    .replace(/\s*<link rel="canonical" href="[^"]*" \/>/, '')
+    .replace(/\s*<meta name="robots" content="[^"]*" \/>/, '')
+}

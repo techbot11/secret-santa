@@ -91,6 +91,25 @@ start failing. In Brevo go to Settings → Security → Authorised IPs and choos
 If both keys are set, Resend is used unless `EMAIL_PROVIDER=brevo`. A send the provider rejects is
 recorded as `failed` in the `notifications` table, and the function log shows the HTTP status.
 
+### Analytics (Google Analytics 4)
+
+Set `VITE_GA_MEASUREMENT_ID` (e.g. `G-XXXXXXXXXX`) in Netlify for the production context. Without it no
+analytics code loads. The app sends every page view itself, with cleaned addresses: invite codes,
+event IDs, sign-in tokens and event names never reach Google. European visitors get a consent bar.
+
+**Required in GA4** (Admin → Data streams → your web stream → Enhanced measurement): **turn it off
+entirely.** Its automatic events read raw page addresses and link targets. Outbound clicks, for
+example, would report the WhatsApp share link, which contains the event name and invite code.
+
+Search Console: add the site as a URL-prefix property and verify with "Google Analytics", then submit
+`/sitemap.xml`.
+
+### Search
+
+`/` and `/new` are prebuilt as real HTML at build time (`scripts/prerender.ts`). Every other address
+gets an empty app shell (`app.html`). Private pages send `X-Robots-Tag: noindex`. The canonical URL
+follows Netlify's primary domain, so adding a custom domain needs no code change.
+
 `netlify build --offline` reproduces the production build locally (it bundles `api` and `reminders` functions).
 
 ## Architecture

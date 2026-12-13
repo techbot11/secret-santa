@@ -74,3 +74,39 @@ describe('metaFor', () => {
     expect(metaFor('/e/[id]/recipient').title).not.toMatch(/\[id\]/)
   })
 })
+
+describe('page HTML builders', () => {
+  const template = `<html><head>
+    <title>Old title</title>
+    <meta name="description" content="Old description" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://x.dev/" />
+    <meta property="og:url" content="https://x.dev/" />
+  </head><body><div id="root"></div></body></html>`
+
+  it('builds a prerendered page with its own title, description, canonical and content', async () => {
+    const { renderPageHtml } = await import('./seo')
+    const html = renderPageHtml(template, { siteUrl: 'https://x.dev', path: '/new', markup: '<h1>Create</h1>', jsonLd: null })
+    expect(html).toContain(`<title>${metaFor('/new').title}</title>`)
+    expect(html).toContain(`<meta name="description" content="${metaFor('/new').description}" />`)
+    expect(html).toContain('<link rel="canonical" href="https://x.dev/new" />')
+    expect(html).toContain('<meta property="og:url" content="https://x.dev/new" />')
+    expect(html).toContain('<div id="root"><h1>Create</h1></div>')
+    expect(html).not.toContain('Old title')
+    expect(html).not.toContain('application/ld+json')
+  })
+
+  it('adds structured data when given, escaping angle brackets', async () => {
+    const { renderPageHtml } = await import('./seo')
+    const html = renderPageHtml(template, { siteUrl: 'https://x.dev', path: '/', markup: '', jsonLd: [{ a: '</script>' }] })
+    expect(html).toContain('<script type="application/ld+json">[{"a":"\\u003c/script>"}]</script>')
+  })
+
+  it('builds an empty app shell with no canonical or robots claim', async () => {
+    const { appShellHtml } = await import('./seo')
+    const html = appShellHtml(template)
+    expect(html).toContain('<div id="root"></div>')
+    expect(html).not.toContain('rel="canonical"')
+    expect(html).not.toContain('name="robots"')
+  })
+})

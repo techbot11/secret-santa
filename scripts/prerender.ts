@@ -24,27 +24,35 @@ try {
   const siteUrl: string = seo.siteUrlFromEnv(process.env)
 
   const indexPath = resolve(dist, 'index.html')
-  let html = readFileSync(indexPath, 'utf8')
-  const markup: string = render()
-  const jsonLd = JSON.stringify(seo.buildJsonLd(siteUrl, FAQ)).replace(/</g, '\\u003c')
+  const template = readFileSync(indexPath, 'utf8')
+  if (!template.includes('<div id="root"></div>')) throw new Error('dist/index.html has no empty #root to fill')
 
-  if (!html.includes('<div id="root"></div>')) throw new Error('dist/index.html has no empty #root to fill')
-  html = html.replace('<div id="root"></div>', `<div id="root">${markup}</div>`)
-  html = html.replace('</head>', `  <script type="application/ld+json">${jsonLd}</script>\n  </head>`)
-  writeFileSync(indexPath, html)
+  // Every non-public address (invites, events, unknown) gets the empty shell via the netlify.toml
+  // fallback, so no page flashes the homepage before the app loads.
+  writeFileSync(resolve(dist, 'app.html'), seo.appShellHtml(template))
+
+  const homeMarkup: string = render('/')
+  const createMarkup: string = render('/new')
+  const home = seo.renderPageHtml(template, { siteUrl, path: '/', markup: homeMarkup, jsonLd: seo.buildJsonLd(siteUrl, FAQ) })
+  const create = seo.renderPageHtml(template, { siteUrl, path: '/new', markup: createMarkup, jsonLd: null })
+  writeFileSync(indexPath, home)
+  writeFileSync(resolve(dist, 'new.html'), create)
 
   const today = new Date().toISOString().slice(0, 10)
   writeFileSync(resolve(dist, 'robots.txt'), seo.buildRobots(siteUrl))
   writeFileSync(resolve(dist, 'sitemap.xml'), seo.buildSitemap(siteUrl, seo.PUBLIC_PATHS, today))
 
   const problems = [
-    !markup.includes('Make Christmas a little more magical') && 'landing heading missing from prerendered HTML',
-    !html.includes('application/ld+json') && 'structured data missing',
-    html.includes('%VITE_') && 'unreplaced %VITE_ placeholder in index.html',
-    !html.includes(`<link rel="canonical" href="${siteUrl}/"`) && `canonical link does not use ${siteUrl}`,
+    !homeMarkup.includes('Make Christmas a little more magical') && 'landing heading missing from index.html',
+    !createMarkup.includes('Create your Secret Santa</h1>') && 'create form heading missing from new.html',
+    !home.includes('application/ld+json') && 'structured data missing from index.html',
+    !home.includes(`<link rel="canonical" href="${siteUrl}/"`) && `index.html canonical does not use ${siteUrl}`,
+    !create.includes(`<link rel="canonical" href="${siteUrl}/new"`) && 'new.html canonical is not /new',
+    createMarkup.includes('Make Christmas a little more magical') && 'new.html contains the landing page',
+    [home, create].some((h) => h.includes('%VITE_')) && 'unreplaced %VITE_ placeholder',
   ].filter(Boolean)
   if (problems.length) throw new Error(problems.join('; '))
-  console.log(`prerender: landing page, JSON-LD, robots.txt and sitemap.xml written for ${siteUrl}`)
+  console.log(`prerender: index.html, new.html, app.html, robots.txt and sitemap.xml written for ${siteUrl}`)
 } catch (err) {
   console.error(`prerender failed: ${(err as Error).message}`)
   process.exitCode = 1

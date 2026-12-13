@@ -107,9 +107,33 @@ describe('initAnalytics and trackPageView', () => {
     trackPageView('/join/AbC123')
     trackPageView('/e/550e8400-e29b-41d4-a716-446655440000/reveal')
     const views = dataLayer().filter((c) => c[0] === 'event' && c[1] === 'page_view').map((c) => c[2] as Record<string, string>)
-    expect(views[0]).toMatchObject({ page_location: 'https://site.test/join/[code]', page_referrer: '' })
+    expect(views[0]).toMatchObject({ page_location: 'https://site.test/join/[code]', page_referrer: 'https://site.test/[other]' })
     expect(views[1]).toMatchObject({ page_location: 'https://site.test/e/[id]/reveal', page_referrer: 'https://site.test/join/[code]' })
     expect(JSON.stringify(dataLayer())).not.toMatch(/AbC123|550e8400/)
+  })
+
+  it('sets the cleaned page as the default for every hit before each page view', () => {
+    fakeBrowser('https://site.test/e/550e8400-e29b-41d4-a716-446655440000/participants')
+    initAnalytics('G-TEST123')
+    trackPageView('/e/550e8400-e29b-41d4-a716-446655440000/participants')
+    const dl = dataLayer()
+    const viewAt = dl.findIndex((c) => c[0] === 'event' && c[1] === 'page_view')
+    const set = dl[viewAt - 1]
+    expect(set[0]).toBe('set')
+    expect(set[1]).toEqual({
+      page_location: 'https://site.test/e/[id]/participants',
+      page_title: 'Participants | Secret Santa',
+      page_referrer: expect.any(String),
+    })
+  })
+
+  it('cleans a same-site referrer instead of sending it empty', () => {
+    fakeBrowser('https://site.test/e/aaa/reveal', 'https://site.test/e/550e8400-e29b-41d4-a716-446655440000/participants')
+    initAnalytics('G-TEST123')
+    trackPageView('/e/aaa/reveal')
+    const view = dataLayer().find((c) => c[0] === 'event')!
+    expect((view[2] as Record<string, string>).page_referrer).toBe('https://site.test/e/[id]/participants')
+    expect(JSON.stringify(dataLayer())).not.toContain('550e8400')
   })
 
   it('keeps an outside referrer origin only', () => {

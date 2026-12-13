@@ -119,12 +119,16 @@ export function trackPageView(pathname: string): void {
   if (previousUrl === null && document.referrer) {
     try {
       const ref = new URL(document.referrer)
-      referrer = ref.origin === location.origin ? '' : `${ref.origin}/`
+      // Same site: a cleaned path, never empty (gtag would fall back to the raw document.referrer).
+      referrer = ref.origin === location.origin ? `${location.origin}${cleanPath(ref.pathname)}` : `${ref.origin}/`
     } catch {
       referrer = ''
     }
   }
-  gtag('event', 'page_view', { page_location: url, page_title: metaFor(clean).title, page_referrer: referrer })
+  const page = { page_location: url, page_title: metaFor(clean).title, page_referrer: referrer }
+  // Defaults for every later hit too (engagement, scrolls), so none falls back to document.location.
+  gtag('set', page)
+  gtag('event', 'page_view', page)
   previousUrl = url
 }
 

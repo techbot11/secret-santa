@@ -14,7 +14,7 @@
 # SPA fallback. The API function claims /api/* via its own `config.path`, which takes precedence.
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
 [[headers]]
