@@ -21,8 +21,12 @@ describe('siteUrlFromEnv', () => {
 
 describe('buildRobots', () => {
   const robots = buildRobots('https://x.dev')
-  it('keeps private paths out of search', () => {
-    for (const p of ['/join/', '/e/', '/events', '/me', '/signin', '/auth/']) expect(robots).toContain(`Disallow: ${p}`)
+  it('lets crawlers reach private pages so they can read the noindex header', () => {
+    // A Disallow would hide the noindex header and let a bare invite URL be listed in results.
+    for (const p of ['/join/', '/e/', '/events', '/me', '/signin', '/auth/']) expect(robots).not.toContain(`Disallow: ${p}`)
+  })
+  it('keeps the API out of crawls', () => {
+    expect(robots).toContain('Disallow: /api/')
   })
   it('points to the sitemap', () => {
     expect(robots).toContain('Sitemap: https://x.dev/sitemap.xml')

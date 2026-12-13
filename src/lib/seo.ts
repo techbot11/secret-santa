@@ -14,11 +14,15 @@ export function siteUrlFromEnv(env: Record<string, string | undefined>): string 
 export const PRIVATE_PATHS = ['/join/', '/e/', '/events', '/me', '/signin', '/auth/']
 export const PUBLIC_PATHS = ['/', '/new']
 
+/**
+ * Private pages are NOT disallowed here on purpose: crawlers must be able to fetch them to see their
+ * `X-Robots-Tag: noindex` header (netlify.toml). A Disallow would let a bare invite URL be listed.
+ */
 export function buildRobots(siteUrl: string): string {
   return [
     'User-agent: *',
     'Allow: /',
-    ...PRIVATE_PATHS.map((p) => `Disallow: ${p}`),
+    'Disallow: /api/',
     '',
     `Sitemap: ${siteUrl}/sitemap.xml`,
     '',
