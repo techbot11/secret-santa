@@ -61,8 +61,10 @@ This folder is not linked to any Netlify site yet. Create a **new** site for it.
 1. Put the code in a Git repo and push it (or deploy straight from the CLI, step 5).
 2. Create the site: `netlify init` (choose *Create & configure a new project*), or "Add new project"
    in the Netlify UI and pick the repo. Build settings come from `netlify.toml`.
-3. Add the database: `netlify db init` (Netlify DB / Neon). This sets `NETLIFY_DATABASE_URL`.
-   Tables are created automatically on first request.
+3. Create the database: make a free project at [neon.tech](https://neon.tech) in the same region as
+   your functions (Netlify's default is AWS US East (Ohio)). Copy the **pooled** connection string and
+   set it as `DATABASE_URL`. Tables are created on the first request. (On Netlify's credit-based plans,
+   Netlify Database's `NETLIFY_DB_URL` also works.)
 4. Set environment variables (Site configuration → Environment variables):
    - `ASSIGNMENT_SECRET` — **required**. e.g. `openssl rand -base64 48`. Keep it safe; changing it makes
      existing draws unreadable.

@@ -25,9 +25,11 @@ export function setDb(db: Db): void {
 }
 
 async function connect(): Promise<Db> {
-  const url = process.env.NETLIFY_DATABASE_URL || process.env.DATABASE_URL
+  // DATABASE_URL: any Postgres, e.g. a Neon project's connection string. NETLIFY_DB_URL (Netlify
+  // Database, credit-based plans) and NETLIFY_DATABASE_URL (older Netlify DB extension) also work.
+  const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL
   if (url) return connectPostgres(url)
-  if (!isDev()) throw new Error('NETLIFY_DATABASE_URL is not configured')
+  if (!isDev()) throw new Error('No database configured: set DATABASE_URL')
   return connectPglite(process.env.PGLITE_DIR || '.data/pglite')
 }
 
