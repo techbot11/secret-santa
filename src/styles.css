@@ -1,0 +1,199 @@
+@import 'tailwindcss';
+@import '@fontsource/young-serif/400.css';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --color-paper: #faf6ee;
+  --color-card: #fffdf8;
+  --color-ink: #13261e;
+  --color-sage: #5a6b61;
+  --color-frost: #e6decd;
+  --color-pine-50: #edf3ee;
+  --color-pine-100: #d9e6dc;
+  --color-pine-500: #2c6a51;
+  --color-pine-600: #1f5440;
+  --color-pine-700: #173f2f;
+  --color-pine-800: #10301f;
+  --color-pine-900: #0b2117;
+  --color-holly: #b42a23;
+  --color-holly-600: #9a211b;
+  --color-holly-50: #fbecea;
+  --color-gilt: #b8913a;
+  --color-gilt-600: #8f6f27;
+  --color-gilt-100: #f4ebd5;
+
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gilt);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-gilt-100);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  dialog::backdrop {
+    background: rgb(11 33 23 / 0.45);
+  }
+}
+
+/* The hanging tag sways gently from its eyelet. The one ambient motion on the landing page. */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(-2.5deg);
+  }
+}
+.animate-sway {
+  animation: sway 7s ease-in-out infinite;
+  transform-origin: 92% 50%;
+}
+
+@keyframes snow {
+  from {
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 16px), var(--fall, 560px), 0);
+  }
+}
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(230 222 205 / 0.6);
+  animation: snow linear infinite;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-4deg);
+  }
+  40% {
+    transform: rotate(4deg);
+  }
+  60% {
+    transform: rotate(-3deg);
+  }
+  80% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes lid-off {
+  to {
+    transform: translate(26px, -150px) rotate(22deg);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(70px) scale(0.55);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sparkle {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--sx), var(--sy)) scale(1);
+    opacity: 0;
+  }
+}
+.animate-shake {
+  animation: shake 0.55s ease-in-out;
+  transform-origin: 50% 90%;
+}
+.animate-lid-off {
+  animation: lid-off 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.animate-rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+.sparkle {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--color-gilt);
+  animation: sparkle 0.9s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .snowflake {
+    display: none;
+  }
+}
