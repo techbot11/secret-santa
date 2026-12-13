@@ -4,8 +4,26 @@
     {
       "name": "secret-santa",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dev", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "port": 5173
+    },
+    {
+      "name": "secret-santa-ga-test",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_GA_MEASUREMENT_ID=G-TEST000000",
+        "pnpm",
+        "dev",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
     }
   ]
 }

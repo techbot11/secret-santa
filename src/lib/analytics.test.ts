@@ -120,6 +120,16 @@ describe('initAnalytics and trackPageView', () => {
     expect((view[2] as Record<string, string>).page_referrer).toBe('https://www.google.com/')
   })
 
+  it('counts a repeated render of the same page once, but different events separately', () => {
+    fakeBrowser('https://site.test/e/aaa')
+    initAnalytics('G-TEST123')
+    trackPageView('/e/aaa')
+    trackPageView('/e/aaa')
+    trackPageView('/e/bbb')
+    const views = dataLayer().filter((c) => c[0] === 'event' && c[1] === 'page_view')
+    expect(views).toHaveLength(2)
+  })
+
   it('does nothing before it is initialised', () => {
     fakeBrowser('https://site.test/')
     trackPageView('/')

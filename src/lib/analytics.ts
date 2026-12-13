@@ -43,6 +43,7 @@ type Gtag = (...args: unknown[]) => void
 
 let gtag: Gtag | null = null
 let previousUrl: string | null = null
+let previousPathname: string | null = null
 
 export function getConsent(): Consent | null {
   try {
@@ -109,7 +110,9 @@ export function initAnalytics(measurementId: string): void {
 
 /** Sends one page view with a cleaned address, a fixed title and a cleaned referrer. */
 export function trackPageView(pathname: string): void {
-  if (!gtag) return
+  // The raw path (never sent) tells a re-render of the same page apart from a new one.
+  if (!gtag || pathname === previousPathname) return
+  previousPathname = pathname
   const clean = cleanPath(pathname)
   const url = `${location.origin}${clean}`
   let referrer = previousUrl ?? ''
@@ -128,4 +131,5 @@ export function trackPageView(pathname: string): void {
 export function resetAnalyticsForTests(): void {
   gtag = null
   previousUrl = null
+  previousPathname = null
 }
